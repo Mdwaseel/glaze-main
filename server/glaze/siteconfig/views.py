@@ -12,6 +12,7 @@ from account.permissions import IsStaff
 from account.security import client_ip, record_audit
 
 from .defaults import DEFAULT_AUTO_REPLY_HTML, PLACEHOLDERS
+from .crm import send_lead
 from .mailer import send_enquiry_emails, send_test_auto_reply, send_test_notification
 from .models import ContactSettings, Enquiry, EnquiryAttachment, SiteSettings
 from .serializers import (
@@ -249,6 +250,10 @@ def submit_enquiry(request):
             size=upload.size or 0,
             content_type=(getattr(upload, 'content_type', '') or '')[:100],
         )
+
+    # A copy goes to the Glaze CRM as a lead, in the background (see crm.py).
+    # Spam never reaches here: the honeypot branch above has already returned.
+    send_lead(enquiry)
 
     send_enquiry_emails(enquiry)
 
